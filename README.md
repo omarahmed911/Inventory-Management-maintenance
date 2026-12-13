@@ -165,16 +165,6 @@ python manage.py test inventory.tests --keepdb
 | **Supervisor** | View and create products, sales, damaged stock, adjustments |
 | **Employee** | Sales creation and current stock visibility |
 
----
-
-## 📸 Screenshots
-
-> Note: To capture live screenshots, start both backend and frontend servers and navigate to the application views:
-> - Dashboard: `http://localhost:5173/dashboard`
-> - Products: `http://localhost:5173/products`
-> - Sales: `http://localhost:5173/sales`
-
-*(Place screenshots in a `screenshots/` directory)*
 
 ---
 
