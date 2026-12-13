@@ -143,8 +143,9 @@ The frontend will run at `http://localhost:5173`.
 To run the full backend automated test suite:
 
 ```bash
-cd backend
-python manage.py test inventory.tests
+
+python backend/manage.py test inventory.tests
+
 ```
 
 To run with existing database preserving speed:
@@ -174,6 +175,13 @@ python manage.py test inventory.tests --keepdb
 > - Sales: `http://localhost:5173/sales`
 
 *(Place screenshots in a `screenshots/` directory)*
+
+---
+
+## 📚 Documentation
+
+- [System Architecture](docs/ARCHITECTURE.md)
+- [User Guide](docs/USER_GUIDE.md)
 
 ---
 
