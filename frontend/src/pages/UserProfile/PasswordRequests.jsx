@@ -58,14 +58,16 @@ const StatusBadge = ({ status }) => {
 };
 
 const usePagination = (items, perPage = 8) => {
-  const [currentPage, setCurrentPage] = useState(1);
+  const [pageState, setPageState] = useState({ page: 1, len: items.length });
   const totalPages = Math.ceil(items.length / perPage);
+  const currentPage = pageState.len === items.length ? pageState.page : 1;
   const paginated = useMemo(() => {
     const s = (currentPage - 1) * perPage;
     return items.slice(s, s + perPage);
   }, [items, currentPage, perPage]);
-  const goToPage = (p) => { if (p >= 1 && p <= totalPages) setCurrentPage(p); };
-  useEffect(() => { setCurrentPage(1); }, [items.length]);
+  const goToPage = (p) => {
+    if (p >= 1 && p <= totalPages) setPageState({ page: p, len: items.length });
+  };
   return { currentPage, totalPages, paginated, goToPage, perPage };
 };
 

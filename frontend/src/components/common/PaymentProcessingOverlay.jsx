@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /* ═══════════════════════════════════════════════════════
    PAYMENT PROCESSING OVERLAY
@@ -27,60 +27,61 @@ const STEPS = [
   },
 ];
 
-export default function PaymentProcessingOverlay({
-  show,
-  type = "sale",
-  amount = 0,
-  onComplete,
-}) {
+function PaymentProcessingContent({ type = "sale", amount = 0, onComplete }) {
   const [activeStep, setActiveStep] = useState(0);
   const [doneSteps, setDoneSteps] = useState([]);
   const [progress, setProgress] = useState(0);
   const [finished, setFinished] = useState(false);
+  const onCompleteRef = useRef(onComplete);
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   const isSale = type === "sale";
 
-  /* ── Reset & run animation when shown ── */
+  /* ── Run animation on mount ── */
   useEffect(() => {
-    if (!show) {
-      setActiveStep(0);
-      setDoneSteps([]);
-      setProgress(0);
-      setFinished(false);
-      return;
-    }
-
+    const timers = [];
     let elapsed = 0;
-    const totalDuration = STEPS.reduce((s, st) => s + st.duration, 0); // 2000 ms
+    const totalDuration = STEPS.reduce((s, st) => s + st.duration, 0);
 
     STEPS.forEach((step, idx) => {
-      // Mark step as active
-      setTimeout(() => {
-        setActiveStep(idx);
-        setProgress(Math.round((elapsed / totalDuration) * 100));
-      }, elapsed);
+      const startAt = elapsed;
+      timers.push(
+        setTimeout(() => {
+          setActiveStep(idx);
+          setProgress(Math.round((startAt / totalDuration) * 100));
+        }, startAt),
+      );
 
       elapsed += step.duration;
+      const doneAt = elapsed;
 
-      // Mark step as done
-      setTimeout(() => {
-        setDoneSteps((prev) => [...prev, idx]);
-        setProgress(Math.round((elapsed / totalDuration) * 100));
-      }, elapsed - 80);
+      timers.push(
+        setTimeout(() => {
+          setDoneSteps((prev) => [...prev, idx]);
+          setProgress(Math.round((doneAt / totalDuration) * 100));
+        }, doneAt - 80),
+      );
     });
 
-    // All done → show tick → call onComplete
-    setTimeout(() => {
-      setProgress(100);
-      setFinished(true);
-    }, totalDuration - 80);
+    timers.push(
+      setTimeout(() => {
+        setProgress(100);
+        setFinished(true);
+      }, totalDuration - 80),
+    );
 
-    setTimeout(() => {
-      onComplete?.();
-    }, totalDuration + 220);
-  }, [show]);
+    timers.push(
+      setTimeout(() => {
+        onCompleteRef.current?.();
+      }, totalDuration + 220),
+    );
 
-  if (!show) return null;
+    return () => {
+      timers.forEach((t) => clearTimeout(t));
+    };
+  }, []);
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center">
@@ -277,5 +278,21 @@ export default function PaymentProcessingOverlay({
         }
       `}</style>
     </div>
+  );
+}
+
+export default function PaymentProcessingOverlay({
+  show,
+  type = "sale",
+  amount = 0,
+  onComplete,
+}) {
+  if (!show) return null;
+  return (
+    <PaymentProcessingContent
+      type={type}
+      amount={amount}
+      onComplete={onComplete}
+    />
   );
 }

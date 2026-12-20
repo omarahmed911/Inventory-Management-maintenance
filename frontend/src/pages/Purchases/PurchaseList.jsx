@@ -163,10 +163,6 @@ const PurchaseList = () => {
     () => filteredPurchases.reduce((s, p) => s + Number(p.paid_amount), 0),
     [filteredPurchases],
   );
-  const totalDue = useMemo(
-    () => filteredPurchases.reduce((s, p) => s + Number(p.due_amount), 0),
-    [filteredPurchases],
-  );
   const totalPurchases = filteredPurchases.length;
 
   /* ── Loading State ── */

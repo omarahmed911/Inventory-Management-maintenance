@@ -1,10 +1,9 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 export default function PaymentSuccess() {
   const { state } = useLocation();
   const navigate = useNavigate();
-  const confettiRef = useRef(false);
 
   const isSale = state?.type === "sale";
   const amount = state?.amount ?? 0;

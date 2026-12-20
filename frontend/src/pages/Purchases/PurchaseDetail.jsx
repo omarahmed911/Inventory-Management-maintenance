@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getPurchase } from "../../api/purchaseService";
 import { useParams, Link } from "react-router-dom";
 import ReturnModal from "../../components/common/ReturnModal";
@@ -11,14 +11,20 @@ const PurchaseDetail = () => {
   const [purchase, setPurchase] = useState(null);
   const [showReturnModal, setShowReturnModal] = useState(false);
 
-  useEffect(() => {
-    loadPurchase();
-  }, [id]);
-
-  const loadPurchase = async () => {
+  const loadPurchase = useCallback(async () => {
     const res = await getPurchase(id);
     setPurchase(res.data);
-  };
+  }, [id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getPurchase(id).then((res) => {
+      if (!cancelled) setPurchase(res.data);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   /* ── Loading State ── */
   if (!purchase)

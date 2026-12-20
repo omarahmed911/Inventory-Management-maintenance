@@ -5,19 +5,18 @@ import { Outlet, useLocation } from "react-router-dom";
 
 const Layout = () => {
   const location = useLocation();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [openPath, setOpenPath] = useState(null);
+  const sidebarOpen = openPath === location.pathname;
+  const setSidebarOpen = (open) => {
+    setOpenPath(open ? location.pathname : null);
+  };
 
   const hideTopbarOnDashboard = location.pathname === "/dashboard";
-
-  /* Close sidebar on route change */
-  useEffect(() => {
-    setSidebarOpen(false);
-  }, [location.pathname]);
 
   /* Close sidebar when viewport becomes desktop-sized */
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1024) setSidebarOpen(false);
+      if (window.innerWidth >= 1024) setOpenPath(null);
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);

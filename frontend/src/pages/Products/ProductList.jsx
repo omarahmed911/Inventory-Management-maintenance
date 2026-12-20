@@ -61,7 +61,6 @@ const StockCell = ({ product }) => {
   }
 
   const displayQty = showBase ? baseStock : +subStock.toFixed(4);
-  const displayUnit = showBase ? product.unit_short_name : product.sub_unit_short_name;
 
   return (
     <div className="flex flex-col items-center gap-1">

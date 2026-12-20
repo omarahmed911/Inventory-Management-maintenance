@@ -99,9 +99,6 @@ export default function SaleForm() {
     })();
   }, []);
 
-  const handleFormChange = (e) =>
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-
   const handleCustomerChange = (e) => {
     const val = e.target.value;
     if (val === "__new__") {

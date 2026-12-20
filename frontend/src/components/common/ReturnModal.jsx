@@ -1,30 +1,20 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { createSaleReturn, createPurchaseReturn } from "../../api/returnService";
 
-const ReturnModal = ({ open, type = "sale", record, onClose, onSuccess }) => {
-  const [items, setItems] = useState([]);
+const ReturnModalContent = ({ type = "sale", record, onClose, onSuccess }) => {
+  const [items, setItems] = useState(() =>
+    (record?.items || []).map((item) => ({
+      id: item.id,
+      product: item.product,
+      product_name: item.product_name,
+      max_qty: Number(item.quantity) || 0,
+      return_qty: 0,
+      price: Number(item.per_item_price || item.price || 0),
+    }))
+  );
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (record && record.items) {
-      setItems(
-        record.items.map((item) => ({
-          id: item.id,
-          product: item.product,
-          product_name: item.product_name,
-          max_qty: Number(item.quantity) || 0,
-          return_qty: 0,
-          price: Number(item.per_item_price || item.price || 0),
-        }))
-      );
-      setReason("");
-      setError("");
-    }
-  }, [record, open]);
-
-  if (!open || !record) return null;
 
   const isSale = type === "sale";
   const refNo = isSale ? record.invoice_no : record.purchase_no;
@@ -237,6 +227,19 @@ const ReturnModal = ({ open, type = "sale", record, onClose, onSuccess }) => {
         </form>
       </div>
     </div>
+  );
+};
+
+const ReturnModal = ({ open, type = "sale", record, onClose, onSuccess }) => {
+  if (!open || !record) return null;
+  return (
+    <ReturnModalContent
+      key={`${type}-${record.id}`}
+      type={type}
+      record={record}
+      onClose={onClose}
+      onSuccess={onSuccess}
+    />
   );
 };
 

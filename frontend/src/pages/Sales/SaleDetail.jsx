@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import axios from "../../api/axios";
 import ReturnModal from "../../components/common/ReturnModal";
@@ -64,14 +64,20 @@ const SaleDetail = () => {
   const [sale, setSale] = useState(null);
   const [showReturnModal, setShowReturnModal] = useState(false);
 
-  useEffect(() => {
-    loadSale();
-  }, [id]);
-
-  const loadSale = async () => {
+  const loadSale = useCallback(async () => {
     const res = await axios.get(`/sales/${id}/`);
     setSale(res.data);
-  };
+  }, [id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    axios.get(`/sales/${id}/`).then((res) => {
+      if (!cancelled) setSale(res.data);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   /* ── Loading State ── */
   if (!sale)

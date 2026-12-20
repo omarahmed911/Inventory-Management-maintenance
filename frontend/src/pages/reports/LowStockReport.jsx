@@ -109,10 +109,6 @@ function LowStockReport() {
       .catch(console.error);
   }, []);
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search]);
-
   const filtered = useMemo(() => {
     if (!search.trim()) return data;
     return data.filter((r) =>
@@ -184,7 +180,10 @@ function LowStockReport() {
             type="text"
             placeholder="Search product…"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
             className="w-full pl-9 pr-4 h-10 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/80 text-slate-800 dark:text-slate-100 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
           />
         </div>

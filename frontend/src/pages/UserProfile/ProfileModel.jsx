@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { updateUser, verifyOldPassword } from "../../api/usereditService";
 import axios from "../../api/axios";
 import { useNavigate } from "react-router-dom";
@@ -112,7 +112,7 @@ export default function ProfileModal({ user, onClose, refreshUser }) {
   const [preview, setPreview] = useState(user.profile_image || null);
   const [passwordApproved, setPasswordApproved] = useState(false);
   const [oldPasswordVerified, setOldPasswordVerified] = useState(false);
-  const [checkingApproval, setCheckingApproval] = useState(true);
+  const [checkingApproval, setCheckingApproval] = useState(!isOwner);
   const [saving, setSaving] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [requesting, setRequesting] = useState(false);
@@ -123,7 +123,7 @@ export default function ProfileModal({ user, onClose, refreshUser }) {
   const [activeTab, setActiveTab] = useState("profile");
 
   /* ── Check approval ── */
-  const checkApproval = async () => {
+  const checkApproval = useCallback(async () => {
     if (isOwner) {
       setCheckingApproval(false);
       return;
@@ -137,10 +137,28 @@ export default function ProfileModal({ user, onClose, refreshUser }) {
       setOldPasswordVerified(false);
     }
     setCheckingApproval(false);
-  };
+  }, [isOwner]);
+
   useEffect(() => {
-    checkApproval();
-  }, []);
+    if (isOwner) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await axios.get("/check-password-request/");
+        if (cancelled) return;
+        setPasswordApproved(res.data.approved);
+        if (!res.data.approved) setOldPasswordVerified(false);
+      } catch {
+        if (cancelled) return;
+        setPasswordApproved(false);
+        setOldPasswordVerified(false);
+      }
+      if (!cancelled) setCheckingApproval(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOwner]);
 
   /* ── Handlers ── */
   const handleChange = (e) => {
